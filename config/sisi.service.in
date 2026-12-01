@@ -1,0 +1,28 @@
+[Unit]
+Description=Sisi – domácí hlasová asistentka
+After=local-fs.target sound.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@DESKTOP_USER@
+WorkingDirectory=/opt/sisi
+Environment=NODE_ENV=production
+Environment=SISI_MANAGEMENT_HOST=127.0.0.1:4320
+Environment=SISI_VOLUME_BACKEND=wireplumber
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=XDG_RUNTIME_DIR=/run/user/@DESKTOP_UID@
+Environment=BROWSER_EXECUTABLE=/usr/bin/chromium
+EnvironmentFile=-/etc/sisi/cesky-hlas.env
+EnvironmentFile=-/etc/sisi/settings.env
+Environment=SISI_DATA_DIR=/var/lib/sisi
+StateDirectory=sisi
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=@NODE_BIN@ --dns-result-order=ipv4first /opt/sisi/server.mjs
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

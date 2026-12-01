@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {createApp} from '../server.mjs';
+test('incoming handoff requires kiosk readiness and remote management cannot accept',async t=>{
+ const directory=await mkdtemp('/tmp/sisi-phone-server-');
+ const app=await createApp({directory,autoPhone:false,autoDescribePhotos:false,managementHost:'127.0.0.1:4320',browser:{close:async()=>{}},fetcher:()=>{throw Error('No external request permitted');}});
+ const origin=await app.listen(0);t.after(async()=>{await app.close();await rm(directory,{recursive:true,force:true});});
+ const request=(path,body,remote=false,token='')=>new Promise((resolve,reject)=>{
+ const req=http.request(origin+path,{method:body?'POST':'GET',headers:{...(remote?{Host:'127.0.0.1:4320'}:{}),'X-Sisi-Token':token,'Content-Type':'application/json'}},res=>{let text='';res.on('data',c=>text+=c);res.on('end',()=>resolve({status:res.statusCode,data:JSON.parse(text)}));});req.on('error',reject);req.end(body?JSON.stringify(body):undefined);});
+ const local=(await request('/api/bootstrap')).data,remote=(await request('/api/bootstrap',null,true)).data;
+ const commands=[];const transport=app.phone.transport={registered:true,controller:new AbortController(),socket:{destroyed:false,write:msg=>commands.push(JSON.parse(msg.slice(msg.indexOf(':')+1,-1))),destroy(){this.destroyed=true;}}};app.phone.keepRegistered=true;
+ app.phone.onEvent(transport,{type:'CALL_INCOMING',direction:'incoming',id:'inbound',peeruri:'sip:anonymous@example'});
+ const id=app.phone.state.id;
+ assert.equal((await request('/api/phone-answer',{id},true,remote.token)).status,403);
+ assert.equal((await request('/api/phone-listen',{id},true,remote.token)).status,403);
+ assert.equal((await request('/api/phone-notify',{id},true,remote.token)).status,403);
+ assert.equal((await request('/api/phone-answer',{id},false,local.token)).data.ok,false);
+ assert.equal((await request('/api/phone-ready',{id},false,local.token)).data.ok,true);
+ assert.deepEqual(commands,[]);
+ assert.equal((await request('/api/phone-answer',{id:'old'},false,local.token)).data.ok,false);
+ assert.equal((await request('/api/phone-answer',{id},false,local.token)).data.ok,true);
+ assert.equal(commands.at(-1).command,'accept');
+ const state=(await request('/api/bootstrap')).data;
+ assert.equal(state.phoneCall.status,'answering');assert.equal(state.phoneCall.contact,'Neznámé číslo');
+ assert.equal((await request('/api/phone-settings',{line:'123456',password:'dummy',david:'777000000'},true,remote.token)).status,409);
+ app.phone.onEvent(transport,{type:'CALL_CLOSED',direction:'incoming',id:'inbound'});
+ assert.equal((await request('/api/bootstrap')).data.phoneCall,null);
+});

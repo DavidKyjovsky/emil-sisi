@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Správa · Sisi</title><link rel="stylesheet" href="/styles.css"></head>
+<body class="admin-body"><div class="admin-shell">
+  <header class="admin-header"><a href="/">← Zpět k asistentovi</a><span class="badge">Soukromá správa zařízení</span></header>
+  <div class="admin-title"><h1>Administrace hlasového asistenta</h1><p>Nastavení asistenta, připojení AI a přehled skutečných událostí.</p></div>
+  <nav class="admin-shortcuts"><a href="#zacatek">První nastavení</a><a href="#pokyny">Osobnost a pokyny</a><a href="#znalosti">Důležitá fakta</a><a href="#realia">Reálie o uživateli</a><a href="#telegram">Telegram</a><a href="#telefon">Telefonování</a><a href="#pocasi">Počasí</a><a href="#kalendar">Kalendář</a><a href="#leky">Léky</a></nav>
+  <div class="admin-grid">
+    <div>
+      <section class="admin-panel" id="zacatek"><h2>První nastavení</h2>
+        <p id="setup-progress" role="status">Načítám stav…</p>
+        <ol>
+          <li><a href="#ai">Vložte OpenAI API klíč a zvolte modely</a> · <span id="setup-ai"></span>. Klíč nevyplňujte do veřejného repozitáře.</li>
+          <li><a href="#realia">Oslovení, narozeniny a osobní profil</a> · <span id="setup-person"></span>. Kalendář a léky začínají prázdné.</li>
+          <li>Místní oslovení a mikrofon · <span id="setup-wake"></span>. U zařízení vyzkoušejte „Hej Emile“ a „Hej Sisi“.</li>
+          <li><a href="#telegram">Spárujte rodinný Telegram</a> (volitelné) · <span id="setup-telegram"></span>.</li>
+          <li><a href="#telefon">Vyplňte jména kontaktů, telefonní čísla a Odorik</a> (volitelné) · <span id="setup-phone"></span>.</li>
+          <li><a href="#pocasi">Vyberte místo pro počasí</a>; doplňte vlastní <a href="#kalendar">kalendář</a> a <a href="#leky">rozvrh léků</a>.</li>
+          <li>Připravte místní hlasová oznámení tlačítkem níže. Použije placené OpenAI API; nahrávky uloží a příště znovu negeneruje. Po změně jmen kontaktů nebo textu pomoci přípravu zopakujte.</li>
+        </ol>
+        <button id="setup-audio" type="button" class="admin-button">Připravit přirozené hlasy</button><p id="setup-audio-status" role="status"></p>
+        <p>Před předáním vyzkoušejte oběma směry telefon, zprávu, restart a připojení správy z jiné sítě. Stav „Nastaveno“ sám nepotvrzuje srozumitelnost mikrofonu ani uskutečnění hovoru.</p>
+        <button id="setup-refresh" type="button" class="admin-button admin-secondary">Obnovit stav</button> <button id="setup-finish" type="button" class="admin-button">Označit nastavení jako dokončené</button>
+      </section>
+      <section class="admin-panel" id="ai"><h2>Osobnost a připojení</h2>
+        <form id="settings-form">
+          <div class="admin-row"><label>Dvojice jména a hlasu<select id="admin-profile"><option value="emil">Emil · Ash</option><option value="sisi">Sisi · Sage</option><option value="">Vlastní nastavení</option></select></label><label>Jméno asistenta<input name="name" maxlength="32" required value="Sisi"></label><label>Textový agent<select name="provider"><option value="demo">Ukázka bez AI</option><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option></select></label></div>
+          <label>Model textového agenta<input name="model" required value="gpt-6.1-sol" autocomplete="off"></label>
+          <label>OpenAI API klíč <span id="openai-key-state"></span><input name="openaiKey" type="password" placeholder="Vložit nový klíč" autocomplete="new-password" spellcheck="false"></label>
+          <label>OpenRouter API klíč <span id="openrouter-key-state"></span><input name="openrouterKey" type="password" placeholder="Volitelné pro textového agenta" autocomplete="new-password" spellcheck="false"></label>
+          <div class="info-strip" id="key-storage">Zjišťuji způsob uložení klíčů…</div>
+          <div class="admin-row" id="hlasy">
+            <label>Model živého hlasu<input name="realtimeModel" required value="gpt-realtime-2.1"></label>
+            <label>Hlas pro rozhovor<select name="voice">
+              <option value="sage">Sage</option><option value="cedar">Cedar</option><option value="ash">Ash</option>
+              <option value="echo">Echo</option><option value="ballad">Ballad</option><option value="verse">Verse</option>
+              <option value="marin">Marin</option><option value="alloy">Alloy</option><option value="coral">Coral</option>
+              <option value="shimmer">Shimmer</option>
+            </select></label>
+          </div>
+          <p>Ukázky a místní oznámení lze připravit vlastním API klíčem v prvním nastavení. Nový hlas pro příští rozhovor zvolíte tlačítkem „Uložit nastavení“.</p>
+          <div class="admin-buttons">
+            <button type="button" class="admin-button admin-secondary" id="voice-preview" disabled>Přehrát ukázku</button>
+            <button type="button" class="admin-button admin-secondary" id="voice-reference" hidden></button>
+          </div>
+          <div id="preview-status" class="admin-status" role="status"></div>
+          <p>Živý rozhovor nyní používá OpenAI Realtime a stejné místní nástroje. Je samostatný vůči textovému agentovi. OpenRouter zatím obsluhuje psané dotazy; jejich odpovědi může číst místní český hlas.</p>
+          <div class="admin-row"><label>Ukončit po nečinnosti (sekundy)<input name="idleSeconds" type="number" min="20" max="300" value="45" required></label><label>Maximální relace (minuty)<input name="maxSessionMinutes" type="number" min="1" max="60" value="15" required></label></div>
+          <label><input name="spokenDemo" type="checkbox" checked> Číst textové odpovědi místním českým hlasem</label>
+          <div class="admin-buttons"><button class="admin-button" type="submit">Uložit nastavení</button><button class="admin-button admin-secondary" id="clear-keys" type="button">Zapomenout klíče</button></div>
+          <div id="save-status" class="admin-status" role="status"></div>
+        </form>
+      </section>
+      <section class="admin-panel" id="elevenlabs"><h2>Poslech hlasů ElevenLabs</h2>
+        <label>Český hlas<select id="eleven-voice" disabled></select></label>
+        <div class="admin-buttons">
+          <button class="admin-button" type="button" id="eleven-demo" disabled>Přehrát ukázku z knihovny</button>
+          <button class="admin-button admin-secondary" type="button" id="eleven-ash">Porovnat s Ash</button>
+        </div>
+        <audio id="eleven-player" controls preload="none" hidden></audio>
+        <p id="eleven-text"></p>
+        <button class="admin-button admin-secondary" id="eleven-custom" disabled>Přehrát větu Sisi</button>
+        <div id="eleven-status" class="admin-status" role="status"></div>
+        <details id="eleven-settings"><summary>Klíč pro vlastní ukázku</summary>
+          <p>Ukázky z knihovny přehrajete ihned. První namluvení věty Sisi zvoleným hlasem čerpá kredit ElevenLabs. Další poslech použije místní kopii.</p>
+          <form id="eleven-key-form">
+            <label>ElevenLabs API klíč <span id="eleven-key-state"></span><input name="key" type="password" autocomplete="new-password" spellcheck="false" placeholder="Vložit klíč ElevenLabs" required></label>
+            <div class="admin-buttons"><button class="admin-button" id="eleven-save" disabled>Uložit klíč ElevenLabs</button>
+            <button type="button" class="admin-button admin-secondary" id="eleven-forget" hidden>Zapomenout tento klíč</button></div>
+          </form>
+        </details>
+      </section>
+      <section class="admin-panel"><h2>Lokální oslovení</h2><div class="info-strip" id="wake-state">Načítám…</div>
+        <p>Raspberry používá místní český model Vosk pro „Hej Emile“, „Hej Sisi“ a instantní povely. Změna jména v nastavení nezmění rozpoznávaná oslovení. Pohotovostní zvuk zůstává na zařízení. Pro vlastní model lze samostatně nastavit také adaptér openWakeWord.</p>
+        <div class="admin-buttons"><button class="admin-button" id="wake-start">Spustit detektor</button><button class="admin-button admin-secondary" id="wake-stop">Zastavit</button></div><div id="wake-message" class="admin-status" role="status"></div>
+      </section>
+      <section class="admin-panel"><h2>Prohlížeč agenta</h2><p>Oddělená relace bez vašich přihlášení. Prototyp otevírá veřejné HTTPS stránky a odkazy. Přihlášení a odesílání formulářů nejsou zapojené.</p>
+        <form id="browser-form"><label>Adresa stránky<input id="browser-url" type="url" value="https://www.raspberrypi.com/" required></label><button class="admin-button" type="submit">Otevřít a přečíst</button></form>
+        <div id="browser-status" class="admin-status" role="status"></div><img id="browser-shot" class="browser-preview" alt="Snímek odděleného prohlížeče agenta" hidden>
+      </section>
+    </div>
+    <div>
+      <section class="admin-panel"><h2>Co je právě připojené</h2><ul class="capabilities">
+        <li><span>Obrazovka a obličej</span><span>Lokálně</span></li><li><span>Řídicí služba</span><span id="service-status">Načítám…</span></li>
+        <li><span>Textový model</span><span id="text-model-status">Ukázka</span></li><li><span>Živý hlas</span><span id="voice-status">Chybí API klíč</span></li>
+        <li><span>Místní český hlas</span><span id="local-voice-status">Zjišťuji…</span></li><li><span>Rodinný kanál</span><span id="tg-status">Zjišťuji…</span></li>
+        <li><span>Vzdálený dohled</span><span>Správa přes soukromé spojení</span></li>
+      </ul><p>Aktivní pohotovost ani dostupnost zařízení neříkají nic o zdravotním stavu uživatelky.</p></section>
+      <section class="admin-panel" id="pocasi"><h2>Počasí</h2>
+        <p id="weather-current">Načítám nastavené místo…</p>
+        <form id="weather-settings-form"><label>Město nebo obec<input name="query" minlength="2" maxlength="120" placeholder="Například Praha, Brno nebo Liberec" required></label><button class="admin-button">Vyhledat místo</button></form>
+        <p id="weather-admin-status" role="status"></p><div id="weather-places" class="admin-buttons"></div>
+        <p>Vyberte obec z výsledků. Dlaždice zobrazí dnešní minimum a maximum teploty a symbol počasí. Podrobnosti jsou po dotyku. Zdroj: Open-Meteo.</p>
+      </section>
+      <section class="admin-panel" id="kalendar"><h2>Kalendář</h2>
+        <p>Společný kalendář uživatelky, Emila a Sisi. Změny se projeví také na Raspberry. Časy se řídí českým časovým pásmem, nezávisle na obci vybrané pro počasí.</p>
+        <div class="admin-buttons"><button type="button" id="calendar-admin-new" class="admin-button">Přidat událost</button><button type="button" id="calendar-admin-refresh" class="admin-button admin-secondary">Obnovit seznam</button></div>
+        <p id="calendar-admin-status" role="status"></p>
+        <form id="calendar-admin-form" hidden>
+          <h3 id="calendar-admin-heading">Nová událost</h3>
+          <label>Název<input name="title" maxlength="120" required></label>
+          <label>Typ<select name="kind"><option value="event">Událost</option><option value="reminder">Samostatná připomínka</option></select></label>
+          <div class="admin-row"><label>Datum<input name="date" type="date" required></label><label>Čas (prázdný = celý den)<input name="time" type="time"></label></div>
+          <label>Místo<input name="location" maxlength="160"></label>
+          <label>Opakování<select name="repeat"><option value="once">Jednou</option><option value="yearly">Každý rok</option></select></label>
+          <p id="calendar-year-note" hidden>U narozenin zůstane zachovaný původní rok. Úprava mění celou každoroční řadu.</p>
+          <label>Upozornění<select name="notice"><option value="auto">Automaticky</option><option value="none">Bez upozornění</option><option value="custom">Vlastní čas</option></select></label>
+          <p id="calendar-notice-note">Automaticky: 30 minut před událostí, u celodenní v 9:00.</p>
+          <label id="calendar-custom-date" hidden>Datum a čas upozornění<input name="noticeDate" type="datetime-local"></label>
+          <label id="calendar-custom-time" hidden>Čas upozornění v den události<input name="noticeTime" type="time"></label>
+          <div class="admin-buttons"><button type="submit" class="admin-button">Uložit do kalendáře</button><button type="button" id="calendar-admin-close" class="admin-button admin-secondary">Zavřít úpravu</button></div>
+          <p id="calendar-form-status" role="status"></p>
+        </form>
+        <label class="calendar-past-label"><input id="calendar-show-past" type="checkbox"> Ukázat i minulé události</label>
+        <div id="calendar-admin-list"></div>
+      </section>
+      <section class="admin-panel" id="leky"><h2>Léky a potvrzení užití</h2>
+        <p>Rozvrh vyplňte podle stanoveného užívání. Záznam znamená, že uživatelka užití potvrdila, nikoli nezávislé ověření. Změny platí pro budoucí dávky; dřívější záznamy zůstávají.</p>
+        <form id="medicine-form"><input type="hidden" name="id" value="">
+          <label>Název léku<input name="name" maxlength="100" required></label>
+          <label>Dávka / pokyn<input name="dose" maxlength="160" placeholder="Např. 1 tableta" required></label>
+          <label>Denní časy<input name="times" placeholder="08:00, 20:00" required></label>
+          <label><input name="enabled" type="checkbox" checked> Připomínání zapnuté</label>
+          <button class="admin-button" type="submit">Uložit rozvrh</button><button class="admin-button admin-secondary" id="medicine-new" type="button">Nový lék</button><p id="medicine-save-status" role="status"></p>
+        </form><div id="medicine-settings-list"></div><h3>Potvrzení za posledních 30 dní</h3><div id="medicine-history"></div>
+      </section>
+      <section class="admin-panel" id="telefon"><h2>Telefonování přes Odorik</h2>
+        <form id="phone-settings" autocomplete="off">
+          <label>Číslo SIP linky Odorik<input name="line" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+          <label>SIP heslo linky<input name="password" type="password" autocomplete="new-password" maxlength="128" spellcheck="false" required></label>
+          <h3>Kontakty pro volání o pomoc</h3>
+          <p>Zařízení postupně zavolá na všechna vyplněná čísla v tomto pořadí a přehraje níže uvedenou zprávu. Nezvednutý nebo nedokončený pokus jednou zopakuje. Prázdná pole přeskočí. Všechny kontakty lze také volat hlasem během rozhovoru.</p>
+          <label>Zpráva při volání o pomoc<textarea name="helpText" maxlength="200" required></textarea></label>
+          <fieldset><legend>Kontakt 1</legend><label>Jméno nebo vztah<input name="davidName" maxlength="60" required></label><label>Jak mu zavolat hlasem („zavolej …“)<input name="davidCallAs" maxlength="60" required></label><label>Telefonní číslo<input name="david" type="tel" maxlength="30" placeholder="+420 …" required></label></fieldset>
+<fieldset><legend>Kontakt 2</legend><label>Jméno nebo vztah<input name="honzaName" maxlength="60" required></label><label>Jak mu zavolat hlasem („zavolej …“)<input name="honzaCallAs" maxlength="60" required></label><label>Telefonní číslo (volitelné)<input name="honza" type="tel" maxlength="30" placeholder="+420 …"></label></fieldset>
+<fieldset><legend>Kontakt 3</legend><label>Jméno nebo vztah<input name="thirdName" maxlength="60" required></label><label>Jak mu zavolat hlasem („zavolej …“)<input name="thirdCallAs" maxlength="60" required></label><label>Telefonní číslo (volitelné)<input name="third" type="tel" maxlength="30" placeholder="+420 …"></label></fieldset>
+          <button class="admin-button" disabled>Uložit telefonování a kontakty</button>
+          <p id="phone-status" role="status">Načítám nastavení…</p>
+        </form>
+      </section>
+      <section class="admin-panel" id="telegram"><h2>Rodinný Telegram</h2>
+        <p>V Telegramu si u <a href="https://t.me/BotFather" target="_blank" rel="noreferrer">@BotFather</a> vytvořte vlastního bota příkazem <code>/newbot</code>. Token vložte sem.</p>
+        <form id="tg-form"><label>Token rodinného bota<input type="password" id="tg-token" autocomplete="new-password" required></label><button class="admin-button">Připojit bota</button></form>
+        <button type="button" class="admin-button admin-secondary" id="tg-pair" disabled>Spárovat můj Telegram</button>
+        <a id="tg-link" hidden target="_blank" rel="noreferrer">Otevřít mého bota a stisknout Start</a>
+        <p id="tg-feedback" role="status"></p>
+        <p>Pi přijímá vzkazy jen z vašeho spárovaného soukromého chatu. Text předá mezi 8. a 20. hodinou. Pro předčítání hlasem Emila nebo Sisi odešle znění vzkazu do OpenAI. Pro nejbližší následující osmou pošlete <code>/rano Přijedu o něco později.</code> Fotografie zaslaná jako fotka se uloží do galerie.</p>
+        <button type="button" class="admin-button admin-secondary" id="tg-remove" disabled>Odpojit a zapomenout token</button></section>
+      <section class="admin-panel"><h2>Žádosti o spojení</h2><div class="info-strip">Stav ukazuje, zda Telegram žádost přijal. Přijetí neznamená, že ji příjemce četl.</div><ul id="help-list" class="activity-list"></ul></section>
+      <section class="admin-panel" id="realia"><h2>Reálie a historie rozhovorů</h2>
+        <form id="memory-settings"><label>Co má asistent vědět o uživateli<textarea name="aboutUser" rows="3" maxlength="1600" placeholder="Třeba jak si přeje být oslovována nebo co má ráda."></textarea></label>
+        <label>Oslovení jménem (5. pád)<input name="vocative" maxlength="60" autocomplete="off"></label>
+        <label>Datum narození uživatele<input name="birthDate" type="date"></label>
+        <label><input name="memoryEnabled"  type="checkbox"> Pamatovat si rozhovory mezi návštěvami</label>
+        <p>Na zařízení se uchovává text zpráv a přepis dokončených výroků. Při rozhovoru dostane model krátké úryvky a může dohledat starší téma. Emil a Sisi sdílejí tutéž paměť.</p>
+        <button class="admin-button">Uložit nastavení paměti</button>
+        <button class="admin-button admin-secondary" type="button" id="forget-history">Vymazat historii rozhovorů</button>
+        <p id="memory-settings-status" role="status"></p></form></section>
+      <section class="admin-panel" id="pokyny"><h2>Osobnost a pokyny pro asistenty</h2>
+        <p>Upravte, jak mají Emil a Sisi mluvit a jednat. Uložené změny platí od dalšího hlasového rozhovoru a od příštího psaného dotazu.</p>
+        <form id="guidance-form">
+          <label>Společné pokyny<textarea name="commonGuidance" rows="9" maxlength="6000" required></textarea></label>
+          <label>Emil – osobnost<textarea name="emilPersonality" rows="5" maxlength="3000" required></textarea></label>
+          <label>Sisi – osobnost<textarea name="sisiPersonality" rows="5" maxlength="3000" required></textarea></label>
+          <label><input type="checkbox" name="autoFactsEnabled"> Ukládat důležitá fakta, která uživatelka sama sdělí</label>
+          <label><input type="checkbox" name="followupEnabled"> Občas navázat otázkou během rozhovoru zahájeného uživatelkou</label>
+          <p>Nejvýše jedno nové navazující téma za 24 hodin pro oba asistenty. Navazující otázky kladou pouze v rozhovoru; naplánované připomínky, rodinné vzkazy a příchozí telefon se ozvou i mimo něj. Vypnutí paměti rozhovorů vypne i učení faktů a jejich používání.</p>
+          <div class="admin-buttons"><button class="admin-button">Uložit pokyny</button><button type="button" id="guidance-defaults" class="admin-button admin-secondary">Vyplnit výchozí osobnosti a pokyny</button></div>
+          <p id="guidance-status" role="status"></p>
+        </form>
+        <details><summary>Provozní návod – co zařízení opravdu umí</summary><p>Tuto část udržuje vývoj aplikace spolu s funkcemi systému.</p><pre id="operating-guide" class="prompt-view"></pre></details>
+        <details><summary>Celé sestavené vodítko pro model</summary><label>Asistent<select id="guidance-profile"><option value="emil">Emil</option><option value="sisi">Sisi</option></select></label><button class="admin-button admin-secondary" type="button" id="guidance-preview">Načíst uložené vodítko a aktuální paměť</button><p>Náhled používá uložené hodnoty. Zahrnuje osobnost, společné pokyny, provozní návod, reálie i dostupnou paměť.</p><pre id="effective-guide" class="prompt-view"></pre></details>
+      </section>
+      <section class="admin-panel" id="znalosti"><h2>Důležitá fakta a otevřená témata</h2><p>uživatelka může fakta opravovat v rozhovoru. Tady je můžete prohlédnout, upravit nebo jednotlivě zapomenout. Zdroj odlišuje výrok uživatelky od zápisu ve správě.</p>
+        <div class="admin-buttons"><button class="admin-button admin-secondary" id="knowledge-refresh" type="button">Načíst paměť</button><button class="admin-button admin-secondary" id="knowledge-new" type="button">Přidat fakt</button></div>
+        <p id="knowledge-status" role="status"></p><div id="knowledge-list"></div>
+        <form id="knowledge-form" hidden><h3 id="knowledge-editor-title">Upravit fakt</h3>
+          <label>Téma<input name="topic" maxlength="100" required></label><label>Aktuální skutečnost<textarea name="text" rows="3" maxlength="600" required></textarea></label>
+          <label>Stav<select name="state"><option value="active">Aktuální / otevřené</option><option value="resolved">Vyřešené</option><option value="avoid">Neotvírat toto téma</option></select></label>
+          <label>Datum události, pokud je známé<input name="eventDate" type="date"></label>
+          <label>Nejdříve se zeptat dne<input name="followupOn" type="date"></label><label>Navazující otázka (volitelná)<textarea name="question" rows="2" maxlength="300"></textarea></label>
+          <div class="admin-buttons"><button class="admin-button">Uložit fakt</button><button id="knowledge-cancel" type="button" class="admin-button admin-secondary">Zavřít úpravu</button></div><p id="knowledge-editor-status" role="status"></p>
+        </form>
+      </section>
+      <section class="admin-panel"><h2>Dohodnuté poznámky</h2><ul id="memory-list" class="activity-list"></ul><p>Tyto výslovně uložené poznámky můžete smazat jednotlivě.</p></section>
+      <section class="admin-panel"><h2>Poslední interakce</h2><ul id="interaction-list" class="activity-list"></ul></section>
+      <section class="admin-panel"><h2>Provozní události</h2><ul id="event-list" class="activity-list"></ul><p>Bez nahrávek, přepisů rozhovorů a API klíčů. Události se po restartu vymažou.</p></section>
+      <p class="admin-note">Prototyp běží na 127.0.0.1. Není vystavený do internetu. Rodinné fotky pošlete z <a href="/rodina">rodinné stránky</a>. Pro přístup z domova použijte soukromé spojení popsané v návodu pro Raspberry Pi.</p>
+    </div>
+  </div>
+</div><script type="module" src="/admin.js"></script></body></html>

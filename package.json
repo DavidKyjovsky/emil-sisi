@@ -1,0 +1,25 @@
+{
+  "name": "emil-sisi",
+  "version": "0.3.0-beta.1",
+  "private": true,
+  "type": "module",
+  "description": "Český hlasový asistent pro seniory na Raspberry Pi",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --env-file-if-exists=.env --watch server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "audit:public": "node scripts/audit-public.mjs",
+    "prepare:assets": "python3 scripts/generate-assets.py"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DavidKyjovsky/emil-sisi.git"
+  },
+  "dependencies": {
+    "playwright": "1.62.1"
+  }
+}

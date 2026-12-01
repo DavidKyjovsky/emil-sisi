@@ -1,0 +1,21 @@
+node_modules/
+data/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.pem
+*.key
+*.log
+*.tar.gz
+*.zip
+.DS_Store
+__pycache__/
+.venv/
+venv/
+recordings/
+artifacts/
+# These assets are generated from source, never copied from a household.
+audio/
+public/poslech-pripraven.wav

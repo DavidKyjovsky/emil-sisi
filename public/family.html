@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rodinné fotky</title><link rel="stylesheet" href="/styles.css"></head>
+<body class="admin-body"><main class="admin-shell family-shell">
+<header class="admin-header"><h1>Rodinné fotky</h1><a href="/sprava">Správa asistenta</a></header>
+<section class="admin-panel"><h2>Poslat fotku mamince</h2>
+<form id="send-photo"><label>Fotografie<input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required></label>
+<label>Popisek na displeji<input id="photo-title" maxlength="180" placeholder="Třeba nedělní výlet s Aničkou"></label>
+<button class="admin-button" id="send-button" disabled>Uložit a poslat na displej</button></form>
+<p id="delivery-status" role="status"></p></section>
+<section class="admin-panel"><h2>Hledání podle obsahu</h2>
+<label><input type="checkbox" id="describe-photos" disabled> Automaticky popisovat fotky pro hledání</label>
+<p>Nové i starší fotografie zpracuje OpenAI. Popisy zůstanou uložené na Raspberry a při dalším hledání se znovu nevytvářejí. Váš vlastní popisek na displeji se nemění.</p>
+<p id="description-status" role="status">Zjišťuji stav…</p><button id="description-retry" type="button" class="admin-button admin-secondary" hidden>Zkusit nedokončené znovu</button></section>
+<section class="admin-panel"><h2>Galerie na zařízení</h2><p id="empty-gallery"></p><div class="family-grid" id="photos"></div>
+<button id="more" type="button" class="admin-button admin-secondary" hidden>Další fotky</button></section>
+</main><script type="module" src="/family.js"></script></body></html>

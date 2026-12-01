@@ -1,0 +1,24 @@
+name: Tests and public package
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.2'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run prepare:assets
+      - run: npm test
+      - run: npm run audit:public
+      - name: Check shell and Python syntax
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          python3 -m py_compile scripts/*.py

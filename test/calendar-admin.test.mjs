@@ -1,0 +1,27 @@
+import test from 'node:test';import assert from 'node:assert/strict';import http from 'node:http';import {mkdtemp,rm} from 'node:fs/promises';import {createApp} from '../server.mjs';
+test('private calendar editor shares voice calendar, preserves anniversaries and rejects stale writes and cancellations',async t=>{
+ const directory=await mkdtemp('/tmp/sisi-calendar-admin-');const app=await createApp({directory,autoPhone:false,autoDescribePhotos:false,managementHost:'127.0.0.1:4320',browser:{close:async()=>{}},fetcher:()=>{throw Error('No external calls');}});const origin=await app.listen(0);
+ t.after(async()=>{await app.close();await rm(directory,{recursive:true,force:true});});
+ const req=(path,body,remote=false,token='')=>new Promise((resolve,reject)=>{const r=http.request(origin+path,{method:body?'POST':'GET',headers:{...(remote?{Host:'127.0.0.1:4320'}:{}),'X-Sisi-Token':token,'Content-Type':'application/json'}},res=>{let text='';res.on('data',c=>text+=c);res.on('end',()=>resolve({status:res.statusCode,data:JSON.parse(text)}));});r.on('error',reject);r.end(body?JSON.stringify(body):undefined);});
+ const local=(await req('/api/bootstrap')).data.token,remote=(await req('/api/bootstrap',null,true)).data.token;
+ assert.equal((await req('/api/calendar-settings',null,false,local)).status,403);
+ assert.equal((await req('/calendar-admin.js',null,false,local)).status,404);
+ const entry={id:'',title:'Testovací událost',location:'Praha',date:'2027-02-10',time:'11:00',kind:'event',repeat:'once',remindAt:'2027-02-10T10:00'};
+ assert.equal((await req('/api/calendar-settings',{action:'save',entry},false,local)).status,403);
+ const created=await req('/api/calendar-settings',{action:'save',entry},true,remote);assert.equal(created.data.ok,true);const id=created.data.entry.id;
+ assert.equal(app.store.calendar.agenda({from:'2027-02-10',to:'2027-02-10'}).entries.find(e=>e.id===id).location,'Praha');
+ const list=()=>req('/api/calendar-settings',null,true,remote);const initial=(await list()).data.entries.find(e=>e.id===id);
+ await app.tools.run('calendar_save',{...initial,title:'Změněno hlasem'});
+ assert.equal((await req('/api/calendar-settings',{action:'save',entry:{...initial,location:'Brno'},version:initial.version},true,remote)).status,409);
+ assert.equal((await req('/api/calendar-settings',{action:'cancel',entry:{id},version:initial.version},true,remote)).status,409);
+ const fresh=(await list()).data.entries.find(e=>e.id===id);
+ assert.equal((await req('/api/calendar-settings',{action:'save',entry:{...fresh,location:'Brno'},version:fresh.version},true,remote)).data.ok,true);
+ const edited=(await list()).data.entries.find(e=>e.id===id);assert.equal(edited.title,'Změněno hlasem');assert.equal(edited.location,'Brno');
+ const seeded=app.store.calendar.save({id:'',title:'Narozeniny přítele',location:'',date:'1980-04-12',time:'',kind:'event',repeat:'yearly',remindAt:'auto'}).entry;
+ const birthday=(await list()).data.entries.find(e=>e.id===seeded.id);
+ assert.equal((await req('/api/calendar-settings',{action:'save',entry:{...birthday,date:'2027-04-12',title:'Rodinné narozeniny'},version:birthday.version},true,remote)).data.ok,true);
+ assert.equal(app.store.calendar.items().find(e=>e.id===birthday.id).date,'1980-04-12');
+ assert.equal((await req('/api/calendar-settings',{action:'save',entry:{...entry,kind:'reminder',time:''}},true,remote)).status,400);
+ assert.equal((await req('/api/calendar-settings',{action:'cancel',entry:{id},version:edited.version},true,remote)).data.ok,true);
+ assert.equal(app.store.calendar.items().some(e=>e.id===id),false);assert.equal(app.store.db.prepare('SELECT cancelled FROM calendar_entries WHERE id=?').get(id).cancelled,1);
+});

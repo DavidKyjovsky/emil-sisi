@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="cs" translate="no">
+<head>
+  <meta charset="utf-8"><meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#172322"><title>Domácí asistent</title>
+  <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/dashboard.css">
+</head>
+<body class="home-body">
+  <div class="dashboard" id="assistant" data-state="standby">
+    <header class="home-topbar">
+      <label class="profile-label"><span class="brand-dot" aria-hidden="true"></span><select id="profile-choice" aria-label="S kým chcete mluvit?" disabled><option value="emil">Emil</option><option value="sisi">Sisi</option></select></label>
+      <div class="header-clock"><time id="clock-time">—</time><span id="clock-date"></span></div>
+      <div class="mic-status" id="mic-status"><span class="tiny-dot"></span><span id="mic-label">Připojuji se…</span></div>
+      <button id="wifi-open" type="button" aria-haspopup="dialog" aria-controls="wifi-dialog" hidden><svg class="wifi-signal" viewBox="0 0 32 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path data-wifi-arc="3" d="M3 8 Q16 -2 29 8" hidden/><path data-wifi-arc="2" d="M7 13 Q16 5 25 13" hidden/><path data-wifi-arc="1" d="M11 18 Q16 13 21 18" hidden/><circle id="wifi-signal-dot" cx="16" cy="23" r="1.6" fill="currentColor" stroke="none" hidden/><path id="wifi-signal-cross" d="M10 8 L22 20 M22 8 L10 20" hidden/><g id="wifi-signal-unknown"><path d="M11 9 C11 2 23 2 23 9 C23 14 16 13 16 18"/><circle cx="16" cy="23" r="1.6" fill="currentColor" stroke="none"/></g></svg><span id="wifi-label">Wi-Fi</span></button>
+    </header>
+    <main class="home-main">
+      <section class="home-welcome" aria-label="Váš asistent">
+      <button type="button" id="talk-button" class="face-region" aria-label="Začít rozhovor dotykem obličeje">
+        <div class="face-halo" aria-hidden="true"></div>
+        <svg class="face" id="face" viewBox="0 0 360 240" aria-hidden="true">
+          <defs><linearGradient id="eye-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a5"/><stop offset="1" stop-color="#dcaa66"/></linearGradient></defs>
+          <g class="eyes">
+            <rect class="eye left-eye" x="98" y="78" width="37" height="37" rx="18.5" fill="url(#eye-fill)"/><rect class="eye right-eye" x="225" y="78" width="37" height="37" rx="18.5" fill="url(#eye-fill)"/>
+          </g>
+          <path class="mouth" id="face-mouth" d="M 151 158 Q 180 180 209 158" fill="none" stroke="#e5bb7f" stroke-width="7" stroke-linecap="round"/>
+          <circle class="cheek" cx="79" cy="137" r="12" fill="#d8ad78" opacity=".08"/><circle class="cheek" cx="281" cy="137" r="12" fill="#d8ad78" opacity=".08"/>
+          <g class="profile-bow"><path d="M 146.4 -15.6 L 180 0 L 146.4 15.6 Z M 213.6 -15.6 L 180 0 L 213.6 15.6 Z" fill="#e5bb7f"/><circle cx="180" cy="0" r="4.8" fill="#f3d9a5"/></g>
+        </svg>
+      </button>
+        <div class="welcome-copy">
+          <div class="greeting" id="greeting">Dobrý den.</div>
+          <h1 id="state-label">Jsem tady pro vás.</h1>
+          <div class="subtitle" id="subtitle" aria-live="polite">Můžeme si popovídat nebo společně něco objevit.</div>
+          <span id="talk-label" class="sr-only"></span><span id="talk-detail" class="sr-only"></span><button id="end-button" class="tile-stop" hidden>Ukončit rozhovor</button>
+          <p class="activation-hint" id="activation-hint" hidden></p>
+        </div>
+      </section>
+      <nav class="home-grid" aria-label="Co si přejete?">
+        <button id="emergency-open" class="home-tile emergency-tile" aria-haspopup="dialog" aria-controls="emergency-dialog">
+          <span class="tile-heading"><span class="help-cross" aria-hidden="true">✚</span><span>Zavolat pomoc</span></span>
+        </button>
+        <button id="gallery-open" class="home-tile gallery-tile">
+          <span class="tile-heading"><span class="tile-symbol" aria-hidden="true">▧</span>Galerie</span>
+          <span class="tile-detail">Rodinné fotografie</span>
+        </button>
+        <button id="weather-button" class="home-tile weather-tile" aria-haspopup="dialog" aria-controls="weather-dialog">
+          <span class="tile-heading"><svg class="weather-heading-icon" viewBox="0 0 24 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 17V5a3 3 0 016 0v12a6 6 0 11-6 0Z"/><path d="M12 9v13"/><circle cx="12" cy="22" r="2" fill="currentColor"/></svg>Počasí</span>
+          <span id="weather-location" class="tile-detail">Načítám…</span>
+          <span class="weather-brief"><span id="weather-symbol" aria-hidden="true">—</span><span id="weather-summary">— °C</span></span>
+        </button>
+        <button id="medicines-open" class="home-tile medicines-tile" aria-haspopup="dialog" aria-controls="medicines-dialog">
+          <span class="tile-heading"><span class="tile-symbol" aria-hidden="true">▣</span>Léky</span>
+          <span id="medicines-next" class="tile-detail">Přehled užívání</span>
+        </button>
+        <button id="calendar-open" class="home-tile calendar-tile" aria-haspopup="dialog" aria-controls="calendar-dialog">
+          <span class="tile-heading"><span class="tile-symbol" aria-hidden="true">▦</span>Kalendář</span>
+          <span id="calendar-next" class="tile-detail">Události a připomínky</span>
+        </button>
+        <div id="book-panel" class="home-tile book-tile">
+          <button id="book-toggle" class="tile-main">
+            <span class="tile-heading"><span class="tile-symbol" aria-hidden="true">▤</span>Poslech</span>
+            <span id="book-title" class="tile-detail" role="status">Audioknihy a Český rozhlas</span>
+            <span id="book-action" class="tile-action">Vybrat poslech</span>
+          </button>
+          <button id="books-open" class="tile-more" aria-label="Vybrat jinou knihu nebo pořad" hidden>•••</button>
+        </div>
+        <button id="help-button" aria-haspopup="dialog" aria-controls="callback-dialog" class="home-tile family-tile">
+          <span class="tile-heading"><span class="tile-symbol" aria-hidden="true">☎</span>Rodina</span>
+          <span class="tile-detail">Požádat, aby zavolala</span>
+        </button>
+        <button id="notebook-open" class="home-tile notebook-tile" aria-haspopup="dialog" aria-controls="notebook-dialog">
+          <span class="tile-heading"><span class="tile-symbol" aria-hidden="true">✎</span>Zápisník</span>
+          <span id="notebook-count" class="tile-detail">Vaše poznámky</span>
+        </button>
+      </nav>
+    </main>
+    <aside class="volume-rail" id="volume-panel" aria-label="Hlasitost reproduktoru">
+      <label for="volume">Hlasitost</label>
+      <button id="volume-up" aria-label="Zesílit">+</button>
+      <input id="volume" type="range" min="0" max="100" step="5" value="70" aria-label="Hlasitost">
+      <button id="volume-down" aria-label="Ztišit">−</button>
+      <output id="volume-value" for="volume">70 %</output>
+    </aside>
+      <section class="draft-panel" id="draft-panel" aria-labelledby="draft-title" hidden>
+        <div class="draft-heading"><h2 id="draft-title">Vzkaz pro rodinu</h2><span id="draft-status" role="status"></span></div>
+        <div class="draft-paper"><p id="draft-message"></p><p id="draft-live" hidden></p></div>
+        <p id="draft-hint"></p><div id="draft-activity" role="status"></div>
+        <div class="draft-actions"><button id="draft-talk" type="button">Pokračovat v diktování</button><button id="draft-cancel" type="button">Zrušit vzkaz</button><button id="draft-send" type="button">Odeslat rodině</button></div>
+      </section>
+      <section class="display-card" id="display-card" aria-label="Zobrazený obsah" hidden>
+        <div class="display-heading"><h2 id="display-title"></h2><button id="close-card" class="home-button home-face" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+        <p id="display-body"></p><button type="button" id="display-source" hidden>Otevřít stránku</button>
+        <iframe id="scene-frame" title="Obsah připravený asistentem" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+      </section>
+    <section class="photo-view" id="photo-view" aria-label="Rodinná galerie" hidden>
+      <div id="photo-viewport"><img id="family-image" alt="" draggable="false"></div><p id="family-caption" role="status"></p>
+      <aside class="photo-actions" aria-label="Ovládání galerie"><button class="home-button home-face" data-photo="close" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button class="quiet-button" id="photo-talk" type="button">Začít rozhovor</button></aside>
+    </section>
+    <dialog id="web-screen" aria-label="Webová stránka">
+      <div class="web-bar">
+        <button id="web-home" class="home-button home-face" autofocus aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <span id="web-host"></span>
+        <button data-web="back" aria-label="O stránku zpět">← Zpět</button>
+        <button data-web="scroll_up" aria-label="Posunout stránku nahoru">↑</button>
+        <button data-web="scroll_down" aria-label="Posunout stránku dolů">↓</button>
+      </div>
+      <div id="web-viewport"><img id="web-image" alt="Otevřená webová stránka" draggable="false" hidden><p id="web-progress" role="status"></p></div>
+    </dialog>
+    <dialog id="notebook-dialog" class="home-dialog books-dialog" aria-labelledby="notebook-title">
+      <div class="dialog-heading"><h2 id="notebook-title">Zápisník</h2><button id="notebook-close" class="home-button home-face" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+      <div class="notebook-actions"><button id="notebook-dictate" class="home-button">Nadiktovat poznámku</button><button id="notebook-all" class="home-button" hidden>Všechny poznámky</button><button id="notebook-archived" class="home-button">Odložené poznámky</button></div>
+      <p class="notebook-hint">„Dej do zápisníku…“ · „Najdi poznámku o…“</p><p id="notebook-activity" role="status"></p><button id="notebook-stop" class="home-button" hidden>Ukončit rozhovor</button>
+      <div id="notebook-list"></div><div class="notebook-actions"><button id="notebook-prev" class="home-button" hidden>Předchozí poznámky</button><button id="notebook-more" class="home-button" hidden>Další poznámky</button></div>
+    </dialog>
+    <dialog id="notebook-delete-dialog" class="home-dialog" aria-labelledby="notebook-delete-title">
+      <h2 id="notebook-delete-title">Opravdu smazat tuto poznámku?</h2>
+      <p id="notebook-delete-name"></p><p id="notebook-delete-error" role="alert"></p>
+      <div class="notebook-actions"><button id="notebook-delete-no" class="home-button" autofocus>Ne, ponechat</button><button id="notebook-delete-yes" class="home-button delete-button">Ano, smazat</button></div>
+    </dialog>
+    <dialog id="phone-dialog" class="home-dialog" aria-labelledby="phone-title">
+      <div class="dialog-heading"><h2 id="phone-title">Telefonní hovor</h2></div>
+      <p id="phone-call-status" role="status"></p>
+      <p id="phone-hint" hidden>Řekněte „přijmout hovor“ nebo „odmítnout hovor“.</p>
+      <div class="phone-actions"><button id="phone-answer" type="button" class="home-button" hidden>Přijmout hovor</button>
+      <button id="phone-hangup" type="button" class="home-button">Ukončit hovor</button></div>
+    </dialog>
+    <dialog id="callback-dialog" class="home-dialog" aria-labelledby="callback-title">
+      <div class="dialog-heading"><h2 id="callback-title">Opravdu mám rodině napsat, aby zavolala?</h2></div>
+      <p id="callback-hint" role="status">Stačí říct ano.</p>
+      <button id="callback-no" type="button" class="home-button" autofocus>Ne, zrušit</button>
+      <button id="callback-yes" type="button" class="home-button">Ano, požádat rodinu</button>
+    </dialog>
+    <dialog id="books-dialog" class="home-dialog books-dialog" aria-labelledby="books-title">
+      <div class="dialog-heading"><h2 id="books-title">Audioknihy a rozhlas</h2><button id="books-close" class="home-button home-face" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+      <button id="books-back" class="home-button" hidden>Zpět na nabídku poslechu</button>
+      <p id="books-status" role="status"></p><div id="book-list"></div>
+    </dialog>
+    <dialog id="weather-dialog" class="home-dialog books-dialog" aria-labelledby="weather-title">
+      <div class="dialog-heading"><h2 id="weather-title">Počasí</h2><button id="weather-close" class="home-button home-face" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+      <div id="weather-details"></div>
+    </dialog>
+    <dialog id="medicines-dialog" class="home-dialog books-dialog" aria-labelledby="medicines-title">
+      <div class="dialog-heading"><h2 id="medicines-title">Léky</h2><button id="medicines-close" class="home-button home-face" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+      <div id="medicines-list"></div>
+    </dialog>
+    <dialog id="emergency-dialog" class="home-dialog" aria-labelledby="emergency-title">
+      <h2 id="emergency-title">Volání o pomoc</h2><p id="emergency-status" role="status"></p><div id="emergency-results"></div>
+      <button id="emergency-cancel" class="home-button">Zrušit volání</button><button id="emergency-close" class="home-button home-face" hidden aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    </dialog>
+    <dialog id="calendar-dialog" class="home-dialog books-dialog" aria-labelledby="calendar-title">
+      <div class="dialog-heading"><h2 id="calendar-title">Kalendář</h2><button id="calendar-close" class="home-button home-face" type="button" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+      <div id="calendar-agenda"></div>
+    </dialog>
+    <section id="calendar-notice" aria-labelledby="calendar-notice-label" hidden>
+      <div id="calendar-notice-label">Připomínka</div>
+      <div id="calendar-notice-title" role="status"></div>
+      <div id="calendar-notice-details"></div>
+      <div class="calendar-notice-actions">
+        <button id="calendar-snooze" type="button" class="home-button">Za 10 minut</button>
+        <button id="medicine-notice-open" type="button" class="home-button" hidden>Otevřít Léky</button><button id="medicine-notice-confirm" type="button" class="home-button" hidden>Lék podán</button><button id="calendar-dismiss" type="button" class="home-button">Hotovo</button>
+      </div>
+    </section>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <dialog id="wifi-dialog" class="home-dialog" aria-labelledby="wifi-title">
+      <div class="dialog-heading"><h2 id="wifi-title">Připojení k Wi-Fi</h2><button id="wifi-close" type="button" class="home-button home-face" aria-label="Zpět na obličej" title="Zpět na obličej"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="23" cy="26" rx="4" ry="6" fill="currentColor"/><ellipse cx="41" cy="26" rx="4" ry="6" fill="currentColor"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+      <section id="wifi-list">
+        <div class="wifi-list-bar"><p id="wifi-current"></p><button id="wifi-refresh" type="button">Najít sítě znovu</button></div>
+        <div id="wifi-networks" aria-label="Dostupné Wi-Fi sítě"></div>
+      </section>
+      <form id="wifi-entry" hidden autocomplete="off">
+        <div class="wifi-list-bar"><h3 id="wifi-selected"></h3><button id="wifi-back" type="button">Jiná síť</button></div>
+        <p id="wifi-password-hint"></p>
+        <div id="wifi-password-area">
+          <div class="wifi-password-row"><label class="sr-only" for="wifi-password">Heslo k Wi-Fi</label><input id="wifi-password" type="password" maxlength="64" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="wifi-show-label"><input id="wifi-show" type="checkbox">Ukázat heslo</label></div>
+          <div id="wifi-keys" aria-label="Klávesnice pro heslo"></div>
+          <div id="wifi-key-actions" class="keyboard-actions wifi-key-actions"><button id="wifi-case" type="button" aria-pressed="false">a → A</button><button id="wifi-symbols" type="button">123 / #</button><button id="wifi-space" type="button">Mezera</button><button id="wifi-erase" type="button">⌫ Smazat</button></div>
+        </div>
+        <button id="wifi-submit" type="submit">Připojit a uložit</button>
+      </form>
+      <p id="wifi-status" role="status" aria-live="polite"></p>
+    </dialog>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
